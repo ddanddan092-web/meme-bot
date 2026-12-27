@@ -132,6 +132,20 @@ def init_db():
                 action TEXT
             )
         """)
+            # Автоматическая миграция старой базы без потери данных
+        cols_card_owners = [
+            row[1] for row in conn.execute("PRAGMA table_info(card_owners)").fetchall()
+        ]
+        if cols_card_owners and "card_name" not in cols_card_owners:
+            conn.execute("ALTER TABLE card_owners ADD COLUMN card_name TEXT")
+
+        cols_users = [
+            row[1] for row in conn.execute("PRAGMA table_info(users)").fetchall()
+        ]
+        if cols_users and "coins" not in cols_users:
+            conn.execute("ALTER TABLE users ADD COLUMN coins INTEGER DEFAULT 0")
+        if cols_users and "free_spins" not in cols_users:
+            conn.execute("ALTER TABLE users ADD COLUMN free_spins INTEGER DEFAULT 0")
 
 
 def log_action(user_id: int, username: str | None, full_name: str, chat_id: int, chat_title: str, action_name: str):
