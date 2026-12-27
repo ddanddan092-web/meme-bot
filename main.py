@@ -1,4 +1,5 @@
 import asyncio
+import html
 import hashlib
 import logging
 import os
@@ -645,31 +646,29 @@ async def send_meme_handler(message: Message, bot: Bot):
 @router.message(Command("profile"))
 @router.message(F.text.lower().in_({"профиль", "мои карты", "очки"}))
 async def profile_handler(message: Message):
+    @router.message(Command("profile", "profil"))
+@router.message(F.text.lower().in_({"профиль", "мои карты", "очки"}))
+async def profile_handler(message: Message):
     if not message.from_user:
         return
 
-    log_msg(message, "Просмотр профиля")
+    log_action(message, "Просмотр профиля")
     stats = get_user_stats(message.from_user.id, message.chat.id)
-    gb = get_global_bonus(message.from_user.id)
     total = stats["common"] + stats["rare"] + stats["epic"] + stats["legendary"]
+    safe_name = html.escape(message.from_user.first_name)
 
-    text = "\n".join([
-        f"👤 **Профиль игрока {message.from_user.first_name}**\n",
-        f"✨ Очки: **{stats['score']:,}**",
-        f"💰 Монеты: **{stats['coins']:,}**",
-        f"🎲 Бонусных круток: **{gb['free_rolls']}**",
-        f"🃏 Всего открыто карт: **{total}**\n",
-        f"⚪️ Обычных: **{stats['common']}**",
-        f"🔵 Редких: **{stats['rare']}**",
-        f"🟣 Эпических: **{stats['epic']}**",
-        f"🟡 Легендарных: **{stats['legendary']}**",
-    ])
-    await message.reply(text, parse_mode="Markdown")
+    text = (
+        f"👤 <b>Профиль игрока {safe_name}</b>\n\n"
+        f"✨ Очки рейтинга: <b>{stats['score']:,}</b>\n"
+        f"💰 Монеты: <b>{stats['coins']:,}</b>\n"
+        f"🃏 Всего открыто карт: <b>{total}</b>\n\n"
+        f"⚪️ Обычных: <b>{stats['common']}</b>\n"
+        f"🔵 Редких: <b>{stats['rare']}</b>\n"
+        f"🟣 Эпических: <b>{stats['epic']}</b>\n"
+        f"🟡 Легендарных: <b>{stats['legendary']}</b>"
+    )
+    await message.reply(text, parse_mode="HTML")
 
-
-# === ТОП ЧАТА ===
-@router.message(Command("top"))
-@router.message(F.text.lower().in_({"топ", "топ мемов", "рейтинг"}))
 async def top_handler(message: Message, bot: Bot):
     log_msg(message, "Просмотр топа чата")
     with sqlite3.connect(DB_PATH) as conn:
