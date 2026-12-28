@@ -25,7 +25,7 @@ from aiogram.types import (
 )
 
 # === НАСТРОЙКИ ===
-BOT_TOKEN = os.getenv("8845548736:AAHob_F3I7rgVPoaVBD7JdksqsCAvZMVNVg", "8845548736:AAHob_F3I7rgVPoaVBD7JdksqsCAvZMVNVg")
+BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 ADMIN_ID = int(os.getenv("5378889462", "5378889462"))
 
 MEMES_DIR = Path(__file__).parent / "memes"
