@@ -434,8 +434,7 @@ async def cb_open_ref(callback: CallbackQuery, bot: Bot):
 
 
 # === ВЫДАЧА КАРТОЧКИ ===
-@router.message(Command("meme", "bonus"))
-@router.message(F.text.lower().in_({"мем", "мемасик", "дай мем", "карта", "бонус"}))
+@router.message(Command("meme"))
 async def send_meme_handler(message: Message, bot: Bot):
     if not message.from_user:
         return
