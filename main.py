@@ -90,7 +90,6 @@ def init_db():
             )
         """)
 
-        # Автоматическая миграция старых таблиц без потери данных
         cols_owners = [r[1] for r in conn.execute("PRAGMA table_info(card_owners)").fetchall()]
         if cols_owners and "card_name" not in cols_owners:
             conn.execute("DROP TABLE card_owners")
@@ -107,20 +106,7 @@ def init_db():
             conn.execute("ALTER TABLE users ADD COLUMN coins INTEGER DEFAULT 0")
         if cols_users and "free_spins" not in cols_users:
             conn.execute(f"ALTER TABLE users ADD COLUMN free_spins INTEGER DEFAULT {STARTER_FREE_SPINS}")
-                cols_users = [r[1] for r in conn.execute("PRAGMA table_info(users)").fetchall()]
-        if cols_users and "coins" not in cols_users:
-            conn.execute("ALTER TABLE users ADD COLUMN coins INTEGER DEFAULT 0")
-        if cols_users and "free_spins" not in cols_users:
-            conn.execute(f"ALTER TABLE users ADD COLUMN free_spins INTEGER DEFAULT {STARTER_FREE_SPINS}")
-        if cols_users and "last_bonus" not in cols_users:
-            conn.execute("ALTER TABLE users ADD COLUMN last_bonus REAL DEFAULT 0")
-                cols_users = [r[1] for r in conn.execute("PRAGMA table_info(users)").fetchall()]
-        if cols_users and "coins" not in cols_users:
-            conn.execute("ALTER TABLE users ADD COLUMN coins INTEGER DEFAULT 0")
-        if cols_users and "free_spins" not in cols_users:
-            conn.execute(f"ALTER TABLE users ADD COLUMN free_spins INTEGER DEFAULT {STARTER_FREE_SPINS}")
 
-        # Автомиграция для таблицы referrals (исправляет ошибку no such column: rewarded)
         cols_refs = [r[1] for r in conn.execute("PRAGMA table_info(referrals)").fetchall()]
         if cols_refs and "rewarded" not in cols_refs:
             conn.execute("ALTER TABLE referrals ADD COLUMN rewarded INTEGER DEFAULT 0")
